@@ -23,7 +23,7 @@ serde_json = "1"
 uuid = { version = "1", features = ["v4"] }
 time = { version = "0.3", features = ["formatting", "parsing"] }
 ureq = { version = "^3", features = ["json", "rustls", "socks-proxy"] }
-getrandom = "0.2"
+getrandom = "0.4"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "1.0"
 zip = { version = "2", default-features = false, features = ["deflate"] }
