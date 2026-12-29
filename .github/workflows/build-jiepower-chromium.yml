@@ -42,7 +42,7 @@ jobs:
   verify-cpp-and-anchors:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compile & Run Wave-3 C++20 Stealth Core Tests (MSVC /W4 /WX)
         shell: cmd
         run: |
@@ -65,7 +65,7 @@ jobs:
     env:
       DEPOT_TOOLS_WIN_TOOLCHAIN: "0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build & Package JiePower-Chromium (Windows x64)
         shell: pwsh
         run: |
