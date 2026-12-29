@@ -26,4 +26,4 @@ ureq = { version = "^3", features = ["json", "rustls", "socks-proxy"] }
 getrandom = "0.2"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "1.0"
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
