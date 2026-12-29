@@ -1,0 +1,246 @@
+openapi: 3.1.0
+info:
+  title: JiePower Browser Local Open API
+  version: 2.0.0
+  description: >
+    Multi-threaded local HTTP API exposed strictly on 127.0.0.1 for concurrent
+    management of isolated antidetect browser profiles, independent per-profile
+    proxies, and opt-in CDP/Playwright automation. Protocol-compatible with
+    BitBrowser Local Open API (independent open-source project; not affiliated).
+security:
+  - ApiKeyHeader: []
+  - BearerAuth: []
+servers:
+  - url: http://127.0.0.1:54345
+    description: Default Local Open API endpoint (auto-falls back to 54346..54365 if busy)
+components:
+  securitySchemes:
+    ApiKeyHeader:
+      type: apiKey
+      in: header
+      name: x-api-key
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ProxyConfig:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        type: { type: string, enum: [http, https, socks5] }
+        host: { type: string }
+        port: { type: integer, minimum: 1, maximum: 65535 }
+        username: { type: string }
+        password: { type: string }
+        bypassList: { type: string }
+        blockOnFail: { type: boolean }
+        stopWhileIpChange: { type: boolean }
+        stopWhileCountryChange: { type: boolean }
+    ApiError:
+      type: object
+      required: [success, msg]
+      properties:
+        success: { type: boolean, const: false }
+        msg: { type: string }
+paths:
+  /health:
+    get:
+      summary: Health check and active concurrency telemetry
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      service: { type: string }
+                      version: { type: string }
+                      runningCount: { type: integer }
+                      maxConcurrent: { type: integer }
+                      authRequired: { type: boolean }
+  /browser/list:
+    post:
+      summary: Paginated list of browser environments (secrets redacted)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                page: { type: integer, default: 0 }
+                pageSize: { type: integer, default: 100, maximum: 500 }
+                group: { type: string }
+                name: { type: string }
+      responses:
+        "200":
+          description: Matching environments
+  /browser/create:
+    post:
+      summary: Create an isolated fingerprint browser environment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                group: { type: string }
+                os: { type: string, enum: [windows, macos] }
+                engineType: { type: string, enum: [chromium, firefox] }
+                kernelId: { type: string }
+                homepage: { type: string, format: uri }
+                proxy: { $ref: "#/components/schemas/ProxyConfig" }
+                cookies:
+                  oneOf:
+                    - type: string
+                    - type: array
+                fingerprint: { type: object }
+      responses:
+        "200":
+          description: Created environment object
+  /browser/update:
+    post:
+      summary: Update an existing browser environment (alias /browser/update/partial)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                name: { type: string }
+                group: { type: string }
+                proxy: { $ref: "#/components/schemas/ProxyConfig" }
+                fingerprint: { type: object }
+                cookies:
+                  oneOf:
+                    - type: string
+                    - type: array
+      responses:
+        "200":
+          description: Updated environment object
+  /browser/delete:
+    post:
+      summary: Close and delete a browser environment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                removeProfile: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Deletion result
+  /browser/open:
+    post:
+      summary: Launch a browser environment and return CDP / WebSocket endpoints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                enableCdp: { type: boolean, default: false }
+                pageControlMode: { type: string, enum: [native, playwright_cdp] }
+                restartIfRunning: { type: boolean, default: false }
+                startUrl: { type: string }
+                proxy: { $ref: "#/components/schemas/ProxyConfig" }
+                fingerprint: { type: object }
+                cookies:
+                  oneOf:
+                    - type: string
+                    - type: array
+      responses:
+        "200":
+          description: Launched browser runtime info
+        "429":
+          description: Concurrency limit reached
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+  /browser/close:
+    post:
+      summary: Close a running browser environment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+      responses:
+        "200":
+          description: Close confirmation
+  /browser/close/all:
+    post:
+      summary: Close all running browser environments
+      responses:
+        "200":
+          description: Total closed count
+  /browser/pids/alive:
+    post:
+      summary: Query active process IDs for running environments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  items: { type: string }
+      responses:
+        "200":
+          description: Map of environmentId to OS PID
+  /windowbounds:
+    post:
+      summary: Arrange all active browser windows in a native Win32 grid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                col: { type: integer, minimum: 0 }
+                width: { type: integer }
+                height: { type: integer }
+      responses:
+        "200":
+          description: Number of arranged windows
+  /browser/bounds:
+    post:
+      summary: Persist remembered window bounds for an environment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, width, height]
+              properties:
+                id: { type: string }
+                left: { type: integer }
+                top: { type: integer }
+                width: { type: integer, minimum: 320, maximum: 3840 }
+                height: { type: integer, minimum: 240, maximum: 2160 }
+      responses:
+        "200":
+          description: Bounds saved

@@ -1,0 +1,40 @@
+{
+  "name": "jiepower-browser",
+  "version": "2.0.0",
+  "description": "JiePower Browser — Antidetect Fingerprint Browser (Tauri v2 + React + Vite + Rust)",
+  "author": "JiePower Browser Contributors",
+  "homepage": "https://github.com/FJXiongZY/jiePower",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FJXiongZY/jiePower.git"
+  },
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "doctor": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/doctor.ps1",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:rust": "cargo test --lib --manifest-path src-tauri/Cargo.toml",
+    "smoke:tauri": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tauri-smoke.ps1",
+    "tauri:dev": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tauri-dev.ps1",
+    "tauri:build": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tauri-build.ps1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.11.1",
+    "@tauri-apps/plugin-dialog": "^2.7.2",
+    "@tauri-apps/plugin-opener": "^2.5.4",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.4.2"
+  }
+}

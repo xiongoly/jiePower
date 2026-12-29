@@ -1,0 +1,29 @@
+[package]
+name = "jiepower-tauri"
+version = "2.0.0"
+description = "JiePower Browser Tauri desktop client"
+authors = ["JiePower Browser Contributors"]
+license = "MIT"
+repository = "https://github.com/FJXiongZY/jiePower"
+edition = "2021"
+
+[lib]
+name = "jiepower_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+time = { version = "0.3", features = ["formatting", "parsing"] }
+ureq = { version = "^3", features = ["json", "rustls", "socks-proxy"] }
+getrandom = "0.2"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1.0"
+zip = { version = "2", default-features = false, features = ["deflate"] }
