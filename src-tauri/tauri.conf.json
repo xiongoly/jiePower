@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "JiePower Browser",
+  "version": "2.0.0",
+  "identifier": "com.jiepower.browser",
+  "build": {
+    "frontendDist": "../out/renderer"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "JiePower Browser",
+        "width": 1200,
+        "height": 760,
+        "minWidth": 960,
+        "minHeight": 600,
+        "resizable": true,
+        "decorations": false,
+        "shadow": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "JiePower Browser Contributors",
+    "copyright": "Copyright © 2026 JiePower Browser Contributors (MIT License)",
+    "category": "DeveloperTool",
+    "shortDescription": "Local-first C++ Dual-Kernel Antidetect Fingerprint Browser",
+    "longDescription": "JiePower Browser is a high-performance Rust + Tauri desktop antidetect browser featuring dual C++ stealth kernels (JiePower-Chromium 148 & Camoufox 159), zero-leak proxy relay isolation, ChaCha20-Poly1305 encrypted vaults, and a BitBrowser-compatible Local Open API.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "targets": "all",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "languages": ["SimpChinese", "English"],
+        "displayLanguageSelector": true,
+        "installMode": "currentUser"
+      }
+    }
+  }
+}
