@@ -85,7 +85,7 @@ jobs:
             dist-kernel/jiepower-kernel-manifest.json
       - name: Publish GitHub Release (Consumed by JiePower In-App 1-Click Installer)
         if: ${{ inputs.publish_release }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: kernel-v${{ inputs.chromium_tag }}
           name: JiePower-Chromium v${{ inputs.chromium_tag }} (Windows x64)
